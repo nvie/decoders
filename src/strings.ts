@@ -69,7 +69,20 @@ export const email: Decoder<string> = /* #__PURE__ */ regex(
 /**
  * Accepts strings that are valid URLs.
  */
-export const urlString: Decoder<string> = /* #__PURE__ */ regex(url_re, 'Must be URL');
+export const urlString: Decoder<string> = /* #__PURE__ */ regex(
+  url_re,
+  'Must be URL',
+).refine((value) => {
+  // The regex only checks the shape: it accepts ports above 65535 and
+  // invalid IPv4 hosts, which the `url` decoder (via the URL constructor)
+  // rejects. Require the string to actually parse as a URL too.
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}, 'Must be URL');
 
 /**
  * Accepts strings that are valid URLs, returns the value as a URL instance.

@@ -251,6 +251,9 @@ describe('urlString', () => {
     expect(() => decoder.verify('')).toThrow('Must be URL');
     expect(() => decoder.verify(123)).toThrow('Must be string');
     expect(() => decoder.verify('https://nvie.com/#white space')).toThrow('Must be URL');
+    // Shape is URL-like, but these do not parse as URLs
+    expect(() => decoder.verify('https://nvie.com:99999')).toThrow('Must be URL');
+    expect(() => decoder.verify('http://256.256.256.256')).toThrow('Must be URL');
   });
 });
 
