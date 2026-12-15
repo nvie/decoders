@@ -64,6 +64,19 @@ describe('regex', () => {
     expect(() => decoder.verify('11-22-33')).toThrow('Must be YYYY-MM-DD');
     expect(() => decoder.verify('invalid')).toThrow('Must be YYYY-MM-DD');
   });
+
+  test('global and sticky regexes can be reused', () => {
+    const global = regex(/^a+$/g, "Must be all a's");
+    expect(global.verify('aaa')).toBe('aaa');
+    expect(global.verify('aaa')).toBe('aaa');
+    expect(global.verify('aaa')).toBe('aaa');
+    expect(() => global.verify('aab')).toThrow("Must be all a's");
+    expect(global.verify('aaa')).toBe('aaa');
+
+    const sticky = regex(/^a+$/y, "Must be all a's");
+    expect(sticky.verify('aaa')).toBe('aaa');
+    expect(sticky.verify('aaa')).toBe('aaa');
+  });
 });
 
 describe('startsWith', () => {

@@ -31,7 +31,15 @@ export const nonEmptyString: Decoder<string> = regex(/\S/, 'Must be non-empty st
  */
 /* #__NO_SIDE_EFFECTS__ */
 export function regex(regex: RegExp, msg: string): Decoder<string> {
-  return string.refine((s) => regex.test(s), msg);
+  return string.refine((s) => {
+    // A global or sticky regex is stateful: test() advances lastIndex, so
+    // reusing the decoder would alternate between accepting and rejecting
+    // the same string. Always match from the start.
+    regex.lastIndex = 0;
+    const matches = regex.test(s);
+    regex.lastIndex = 0;
+    return matches;
+  }, msg);
 }
 
 /**
