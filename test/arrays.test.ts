@@ -159,6 +159,12 @@ describe('tuples', () => {
     expect(decoder.decode(['foo', 42, true]).ok).toBe(false);
   });
 
+  test('reports which items are invalid', () => {
+    const decoder = tuple(string, number);
+    expect(() => decoder.verify(['foo'])).toThrow('Must be a 2-tuple');
+    expect(() => decoder.verify(['foo', 'bar'])).toThrow('Must be number (at index 1)');
+  });
+
   test('3-tuples', () => {
     const decoder = tuple(number, number, number);
     expect(decoder.decode([1, 2, 3]).ok).toBe(true);

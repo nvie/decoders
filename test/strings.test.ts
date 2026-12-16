@@ -162,6 +162,9 @@ describe('email', () => {
       'foo-BAR@gmail.com',
       'no-reply+blah-12345678901234567@mail.foobar.qoz',
       'a@b.co',
+      'first.last@nvie.com',
+      '"john doe"@nvie.com',
+      'me@[127.0.0.1]',
     ];
     for (const valid of valids) {
       expect(decoder.verify(valid)).toBe(valid);
@@ -174,6 +177,10 @@ describe('email', () => {
       'foo',
       'foobar@gmail',
       'me@nvie.com ', // Note the trailing space
+      ' me@nvie.com', // Note the leading space
+      'me@nvie.c',
+      'a@b@nvie.com',
+      '.me@nvie.com',
     ];
     for (const invalid of invalids) {
       expect(() => decoder.verify(invalid)).toThrow('Must be email');
@@ -191,6 +198,8 @@ describe('urlString', () => {
       'https://example.com/foo?q=foo/bar',
     );
     expect(decoder.verify('http://nvie.com')).toBe('http://nvie.com');
+    expect(decoder.verify('HTTPS://nvie.com')).toBe('HTTPS://nvie.com');
+    expect(decoder.verify('https://my-host.com')).toBe('https://my-host.com');
     expect(decoder.verify('postgresql://localhost/db')).toBe('postgresql://localhost/db');
     expect(decoder.verify('git+ssh://user@github.com/foo/bar.git')).toBe(
       'git+ssh://user@github.com/foo/bar.git',
@@ -299,6 +308,8 @@ describe('urlString', () => {
     expect(() => decoder.verify('foo')).toThrow('Must be URL');
     expect(() => decoder.verify('/search?q=foo')).toThrow('Must be URL');
     expect(() => decoder.verify('')).toThrow('Must be URL');
+    expect(() => decoder.verify(' https://nvie.com')).toThrow('Must be URL');
+    expect(() => decoder.verify('https:///foo')).toThrow('Must be URL');
     expect(() => decoder.verify(123)).toThrow('Must be string');
     expect(() => decoder.verify('https://nvie.com/#white space')).toThrow('Must be URL');
   });
@@ -381,6 +392,15 @@ describe('url', () => {
     expect(decoder.verify('ftp://nvie.com:80/').toString()).toBe('ftp://nvie.com:80/');
     expect(decoder.verify('git+ssh://foo@nvie.com/blah.git').toString()).toBe(
       'git+ssh://foo@nvie.com/blah.git',
+    );
+  });
+
+  test('httpsUrl accepts HTTPS URLs', () => {
+    const decoder = httpsUrl;
+
+    expect(decoder.verify('https://nvie.com').toString()).toBe('https://nvie.com/');
+    expect(decoder.verify(new URL('https://nvie.com/foo')).toString()).toBe(
+      'https://nvie.com/foo',
     );
   });
 
@@ -542,6 +562,7 @@ describe('identifier', () => {
   });
 
   test('rejects', () => {
+    expect(() => decoder.verify('')).toThrow();
     expect(() => decoder.verify('1x')).toThrow();
     expect(() => decoder.verify('123xyz')).toThrow();
     expect(() => decoder.verify('xyz$')).toThrow();
@@ -615,6 +636,8 @@ describe('nanoid', () => {
     );
 
     expect(() => nanoid({ size: 5 }).verify('$'.repeat(5))).toThrow(/Must be nano ID/);
+    expect(() => nanoid({ size: 5 }).verify('$xxxx')).toThrow(/Must be nano ID/);
+    expect(() => nanoid({ size: 5 }).verify('xxxx$')).toThrow(/Must be nano ID/);
     expect(() => nanoid().verify(42)).toThrow(/Must be string/);
   });
 });
@@ -633,6 +656,15 @@ describe('sized', () => {
     expect(decoder.verify('hello')).toBe('hello');
     expect(() => decoder.verify('x')).toThrow('Too short, must be at least 2 chars');
     expect(() => decoder.verify('toolong')).toThrow('Too long, must be at most 5 chars');
+  });
+
+  test('max of zero', () => {
+    expect(() => sized(string, { max: 0 }).verify('x')).toThrow(
+      'Too long, must be at most 0 chars',
+    );
+    expect(() => sized(array(number), { max: 0 }).verify([1])).toThrow(
+      'Must have at most 0 items',
+    );
   });
 
   test('works with other string decoders', () => {
@@ -769,6 +801,8 @@ describe('uuid', () => {
   test('rejects', () => {
     expect(decoder.decode('123e4567-e89b-12d3-a456-42661417400x').ok).toBe(false);
     expect(decoder.decode('123e4567e89b12d3a456426614174000').ok).toBe(false);
+    expect(decoder.decode('x123e4567-e89b-12d3-a456-426614174000').ok).toBe(false);
+    expect(decoder.decode('123e4567-e89b-12d3-a456-426614174000x').ok).toBe(false);
   });
 
   test('rejects an out-of-range version', () => {
@@ -803,6 +837,7 @@ describe('uuidv1', () => {
 
   test('rejects', () => {
     expect(decoder.decode('123e4567-e89b-12d3-a456-42661417400x').ok).toBe(false);
+    expect(decoder.decode('123E4567-E89B-42d3-A456-426614174000').ok).toBe(false);
     expect(decoder.decode('123e4567e89b12d3a456426614174000').ok).toBe(false);
   });
 
@@ -875,6 +910,9 @@ describe('ksuid', () => {
       "Must start with 'msg_'",
     );
     expect(() => decoder.verify('msg_0ujtsYcgvSTl8PAuAdqWYSMnLO')).toThrow(
+      'Must be ksuid',
+    );
+    expect(() => decoder.verify('msg_x0ujtsYcgvSTl8PAuAdqWYSMnLOv')).toThrow(
       'Must be ksuid',
     );
     expect(() => decoder.verify('msg_zzzzzzzzzzzzzzzzzzzzzzzzzzz')).toThrow(

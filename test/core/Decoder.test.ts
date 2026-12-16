@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { always } from '~/basics';
 import { annotate, define, formatInline, formatShort, isDecoder } from '~/core';
 import { natural, number } from '~/numbers';
-import { pojo } from '~/objects';
+import { object, pojo } from '~/objects';
 import { string } from '~/strings';
 
 test('.decode', () => {
@@ -46,6 +46,23 @@ describe('.verify()', () => {
   test('invalid', () => {
     const decoder = number;
     expect(() => decoder.verify('foo')).toThrow('Must be number');
+  });
+
+  test('throws a "Decoding error" by default', () => {
+    expect(() => number.verify('foo')).toThrow(
+      expect.objectContaining({ name: 'Decoding error' }),
+    );
+  });
+
+  test('throws errors returned by the formatter as-is', () => {
+    const error = new TypeError('Computer says no');
+    let caught: unknown;
+    try {
+      number.verify('foo', () => error);
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBe(error);
   });
 
   test('different erroring styles', () => {
@@ -231,6 +248,10 @@ describe('.refine()', () => {
     expect(odd.decode(-4).ok).toEqual(false);
     expect(odd.decode(-5).ok).toEqual(true);
   });
+
+  test('rejects even when the message is empty', () => {
+    expect(string.refine(() => false, '').decode('foo').ok).toBe(false);
+  });
 });
 
 describe('.refineType<T>()', () => {
@@ -273,6 +294,14 @@ describe('.reject() (w/ Annotation)', () => {
     expect(odd.decode(-4).ok).toEqual(false);
     expect(odd.decode(-5).ok).toEqual(true);
   });
+
+  test('echoes back the annotated value, not the input', () => {
+    const result = odd.decode(1234);
+    if (result.ok) throw new Error('Expected decoding to fail');
+    expect(formatInline(result.error)).toBe(
+      '"***"\n^^^^^ Can\'t show ya, but this must be odd',
+    );
+  });
 });
 
 describe('.describe()', () => {
@@ -285,6 +314,14 @@ describe('.describe()', () => {
 
   test('invalid', () => {
     expect(() => decoder.verify(0)).toThrow(/Must be text/);
+  });
+
+  test('keeps the errors on nested fields', () => {
+    const result = object({ id: string }).describe('Must be a user').decode({ id: 1 });
+    if (result.ok) throw new Error('Expected decoding to fail');
+    expect(formatInline(result.error)).toBe(
+      '{\n  "id": 1,\n        ^ Must be string\n}\n^ Must be a user',
+    );
   });
 });
 

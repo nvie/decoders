@@ -9,6 +9,7 @@ import {
   formatInline,
   inexact,
   mapping,
+  nullable,
   number,
   object,
   optional,
@@ -166,6 +167,13 @@ describe('exact objects', () => {
     ).toThrow("Unexpected extra keys: 'superfluous', 'more'");
   });
 
+  test('fails on superfluous keys that are explicitly undefined', () => {
+    const decoder = exact({ id: number });
+    expect(() => decoder.verify({ id: 1, extra: undefined })).toThrow(
+      "Unexpected extra keys: 'extra'",
+    );
+  });
+
   test('retains extra hardcoded fields', () => {
     const decoder = exact({
       id: number,
@@ -282,6 +290,11 @@ describe('inexact objects', () => {
     });
   });
 
+  test('known fields that decode to undefined do not leak the raw input', () => {
+    const decoder = inexact({ secret: string.transform(() => undefined) });
+    expect(Object.keys(decoder.verify({ secret: 'xyz', foo: 1 }))).toEqual(['foo']);
+  });
+
   test('empty objects', () => {
     const decoder = inexact({});
     expect(decoder.verify({ id: 1, name: 'test' })).toEqual({ id: 1, name: 'test' });
@@ -325,6 +338,10 @@ describe('pojo', () => {
     const decoder = pojo;
     expect(decoder.verify({})).toEqual({});
     expect(decoder.verify({ a: 1 })).toEqual({ a: 1 });
+
+    // Objects without a prototype are fine too
+    const bare = Object.create(null);
+    expect(decoder.verify(bare)).toBe(bare);
 
     // Not
     expect(() => decoder.verify(null)).toThrow();
@@ -593,6 +610,26 @@ describe('__proto__ keys', () => {
     expect(() => mapping(unknown).verify(payload())).toThrow('Unsafe key');
   });
 
+  test.each([
+    ['exact', exact({ safe: number })],
+    ['inexact', inexact({ safe: number })],
+    ['record', record(unknown)],
+  ])('%s() reports the error on the offending field', (_, decoder) => {
+    const result = decoder.decode(payload());
+    if (result.ok) throw new Error('Expected decoding to fail');
+    expect(formatInline(result.error)).toBe(
+      [
+        '{',
+        '  "safe": 1,',
+        '  "__proto__": {',
+        '    "isAdmin": true,',
+        '  },',
+        '               ^ Unsafe key',
+        '}',
+      ].join('\n'),
+    );
+  });
+
   test('declaring one in the definition is refused outright', () => {
     expect(() => object({ ['__proto__']: number })).toThrow('Unsafe key');
     expect(() => exact({ ['__proto__']: number })).toThrow('Unsafe key');
@@ -652,6 +689,18 @@ describe.each(objectLikes)('missing keys in %s()', (_, objectLike) => {
     const decoder = objectLike({ id: number });
     expect(errorOf(decoder, { id: 'x' })).toBe(
       '{\n  "id": "x",\n        ^^^ Must be number\n}',
+    );
+  });
+
+  test('accepted null → retained', () => {
+    const decoder = objectLike({ a: nullable(string) });
+    expect(decoder.verify({ a: null })).toEqual({ a: null });
+  });
+
+  test('rejected null → inline error, not missing', () => {
+    const decoder = objectLike({ id: number });
+    expect(errorOf(decoder, { id: null })).toBe(
+      '{\n  "id": null,\n        ^^^^ Must be number\n}',
     );
   });
 

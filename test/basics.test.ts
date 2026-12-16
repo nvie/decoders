@@ -68,6 +68,12 @@ describe('string constants', () => {
     }
   });
 
+  test('escapes quotes in the error message', () => {
+    expect(constant("it's 'ok'").decode('foo').error?.text).toBe(
+      "Must be 'it\\'s \\'ok\\''",
+    );
+  });
+
   test('invalid', () => {
     expect(not_okay.length).not.toBe(0);
     for (const value of not_okay) {

@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import {
   array,
   constant,
+  formatInline,
   instanceOf,
   lazy,
   number,
@@ -124,6 +125,21 @@ describe('prep', () => {
     for (const value of not_okay) {
       expect(answerToLife.decode(value).ok).toBe(false);
     }
+  });
+
+  test('reports errors on the original input, not the mapped one', () => {
+    const result = prep(Number, constant(42)).decode('7');
+    if (result.ok) throw new Error('Expected decoding to fail');
+    expect(formatInline(result.error)).toBe('"7"\n^^^ Must be 42');
+  });
+
+  test('reports the error thrown by the mapper function', () => {
+    const decoder = prep(() => {
+      throw new Error('Boom');
+    }, string);
+    const result = decoder.decode('7');
+    if (result.ok) throw new Error('Expected decoding to fail');
+    expect(formatInline(result.error)).toBe('"7"\n^^^ Boom');
   });
 
   test('invalid when prep mapper function throws', () => {
