@@ -82,5 +82,5 @@
   },
   "githubUrl": "https://github.com/nvie/decoders",
   "sideEffects": false,
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.29.0"
 }
