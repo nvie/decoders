@@ -41,19 +41,21 @@ export const string: Decoder<string> = define((blob, ok, err) =>
 export const nonEmptyString: Decoder<string> = regex(/\S/, 'Must be non-empty string');
 
 /**
+ * Returns a stateless version of `regex.test()`, which always matches from the
+ * start of the string.
+ */
+function stateless(regex: RegExp): (s: string) => boolean {
+  return regex.global || regex.sticky
+    ? (s) => s.search(regex) !== -1 // Always matches from start of string, even for global/sticky regexes
+    : (s) => regex.test(s); // Still fastest for non-global/non-sticky regexes
+}
+
+/**
  * Accepts and returns strings that match the given regular expression.
  */
 /* #__NO_SIDE_EFFECTS__ */
 export function regex(regex: RegExp, msg: string): Decoder<string> {
-  return string.refine((s) => {
-    // A global or sticky regex is stateful: test() advances lastIndex, so
-    // reusing the decoder would alternate between accepting and rejecting
-    // the same string. Always match from the start.
-    regex.lastIndex = 0;
-    const matches = regex.test(s);
-    regex.lastIndex = 0;
-    return matches;
-  }, msg);
+  return string.refine(stateless(regex), msg);
 }
 
 /**
