@@ -188,8 +188,8 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       ses:
-        specifier: ^2.3.0
-        version: 2.3.0
+        specifier: ^2.3.1
+        version: 2.3.1
       unist-util-visit:
         specifier: ^5.2.0
         version: 5.2.0
@@ -2054,9 +2054,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  ses@2.3.0:
-    resolution: {integrity: sha512-qd3iWzDqGKllI2FmExKsWLrJwt+6COWb8jUdzaCn8Cq5OTeoXdQ62Gn/xLy0GWLORC3du6yBAVe/V0B0dLVKew==}
-    deprecated: 'Security fix: upgrade to ses@^2.4.1 (or 2.3.1). rejectImportExpressions did not reject import.source(...) and import.defer(...) in compartment code.'
+  ses@2.3.1:
+    resolution: {integrity: sha512-nUAMbnq4fKq8F8eqtZSZ7VZZ6Hl36Y+N0pCb/XCEPGCVM6a0DDqBcvFJcSuC7pDdHZt7AvgDP8tCPTsvuGqmRw==}
 
   sharp@0.35.5:
     resolution: {integrity: sha512-Ywn4OnzGukp7CDMrp08RQ50YKmuwG47brZgIVPTvBaaAfQlRlygrRqSrxdCiL9M+LlzLBiJ68IR1QqvzHyjC7g==}
@@ -4169,7 +4168,7 @@ snapshots:
   semver@7.8.5:
     optional: true
 
-  ses@2.3.0:
+  ses@2.3.1:
     dependencies:
       '@endo/cache-map': 1.1.0
       '@endo/env-options': 1.1.11
