@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [2.13.1] - 2026-12-16
+
 **Fixes:**
 
 - `urlString` now rejects URLs with invalid ports or IPv4 addresses, such as
