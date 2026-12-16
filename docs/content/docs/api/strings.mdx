@@ -37,10 +37,14 @@ whitespace-only strings.
   name="regex"
   params="pattern: RegExp, message: string"
   type="string"
-  source="strings.ts#L43-L49"
+  source="strings.ts#L53-L59"
 />
 
 Accepts and returns strings that match the given regular expression.
+
+Always anchor the pattern with `^` and `$`, unless you deliberately want to match only
+part of the string. Without anchors, `/\d{5}/` would also accept `'foo 123456 bar'`. The
+`g` and `y` flags serve no purpose here, so leave them out.
 
 <DecoderPlayground
   decoder="regex(/^\d{5}$/, 'Must be ZIP code')"
@@ -55,7 +59,7 @@ Accepts and returns strings that match the given regular expression.
   name="startsWith"
   params="prefix: P"
   type="`${P}${string}`"
-  source="strings.ts#L51-L60"
+  source="strings.ts#L61-L70"
 />
 
 <Since version="2.5" />
@@ -75,7 +79,7 @@ Accepts and returns strings that start with the given prefix.
   name="endsWith"
   params="suffix: S"
   type="`${string}${S}`"
-  source="strings.ts#L62-L71"
+  source="strings.ts#L72-L81"
 />
 
 <Since version="2.5" />
@@ -91,7 +95,7 @@ Accepts and returns strings that end with the given suffix.
 
 ## decimal
 
-<DecoderSig name="decimal" type="string" source="strings.ts#L188-L192" />
+<DecoderSig name="decimal" type="string" source="strings.ts#L196-L200" />
 
 Accepts and returns strings with decimal digits only (base-10). To convert these to
 numbers, use the [`numeric`][] decoder.
@@ -105,7 +109,7 @@ numbers, use the [`numeric`][] decoder.
 
 ## hexadecimal
 
-<DecoderSig name="hexadecimal" type="string" source="strings.ts#L194-L200" />
+<DecoderSig name="hexadecimal" type="string" source="strings.ts#L202-L208" />
 
 Accepts and returns strings with hexadecimal digits only (base-16).
 
@@ -118,7 +122,7 @@ Accepts and returns strings with hexadecimal digits only (base-16).
 
 ## numeric
 
-<DecoderSig name="numeric" type="number" source="strings.ts#L202-L207" />
+<DecoderSig name="numeric" type="number" source="strings.ts#L210-L215" />
 
 Accepts valid numerical strings (in base-10) and returns them as a number. To only accept
 numerical strings and keep them as string values, use the [`decimal`][] decoder.
@@ -132,7 +136,7 @@ numerical strings and keep them as string values, use the [`decimal`][] decoder.
 
 ## email
 
-<DecoderSig name="email" type="string" source="strings.ts#L73-L81" />
+<DecoderSig name="email" type="string" source="strings.ts#L83-L91" />
 
 Accepts and returns strings that are syntactically valid email addresses. (This will not
 mean that the email address actually exist.)
@@ -146,7 +150,7 @@ mean that the email address actually exist.)
 
 ## urlString
 
-<DecoderSig name="urlString" type="string" source="strings.ts#L83-L91" />
+<DecoderSig name="urlString" type="string" source="strings.ts#L93-L99" />
 
 <Since version="2.9" />
 
@@ -167,7 +171,7 @@ Accepts strings that are valid URLs, returns the value as a string.
 
 ## url
 
-<DecoderSig name="url" type="URL" source="strings.ts#L93-L100" />
+<DecoderSig name="url" type="URL" source="strings.ts#L101-L108" />
 
 Accepts either URL strings or URL instances, returns the value as a URL instance.
 
@@ -186,7 +190,7 @@ Accepts either URL strings or URL instances, returns the value as a URL instance
 
 ## httpsUrl
 
-<DecoderSig name="httpsUrl" type="URL" source="strings.ts#L102-L109" />
+<DecoderSig name="httpsUrl" type="URL" source="strings.ts#L110-L117" />
 
 Accepts URL strings and URL instances, but only HTTPS ones. Returns the value as a URL
 instance.
@@ -216,7 +220,7 @@ const gitUrl: Decoder<URL> = url.refine(
 
 ## identifier
 
-<DecoderSig name="identifier" type="string" source="strings.ts#L111-L118" />
+<DecoderSig name="identifier" type="string" source="strings.ts#L119-L126" />
 
 <Since version="2.4" />
 
@@ -244,13 +248,13 @@ Accepts and returns strings that are valid identifiers in most programming langu
   name="nanoid"
   params="{ size: number }"
   type="string"
-  source="strings.ts#L120-L129"
+  source="strings.ts#L128-L137"
 />
 <DecoderSig
   name="nanoid"
   params="{ min?: number; max?: number }"
   type="string"
-  source="strings.ts#L120-L129"
+  source="strings.ts#L128-L137"
 />
 
 <Since version="2.4" />
@@ -275,7 +279,7 @@ use [`regex()`][] instead.
 
 ## uuid
 
-<DecoderSig name="uuid" type="string" source="strings.ts#L131-L141" />
+<DecoderSig name="uuid" type="string" source="strings.ts#L139-L149" />
 
 Accepts strings that are valid
 [UUIDs](https://en.wikipedia.org/wiki/universally_unique_identifier) (universally unique
@@ -296,7 +300,7 @@ identifier).
 
 ## uuidv1
 
-<DecoderSig name="uuidv1" type="string" source="strings.ts#L143-L151" />
+<DecoderSig name="uuidv1" type="string" source="strings.ts#L151-L159" />
 
 Like [`uuid`][], but only accepts
 [UUIDv1](https://en.wikipedia.org/wiki/Universally_unique_identifier#Version_1_%28date-time_and_MAC_address%29)
@@ -314,7 +318,7 @@ strings.
 
 ## uuidv4
 
-<DecoderSig name="uuidv4" type="string" source="strings.ts#L153-L161" />
+<DecoderSig name="uuidv4" type="string" source="strings.ts#L161-L169" />
 
 Like [`uuid`][], but only accepts
 [UUIDv4](https://en.wikipedia.org/wiki/Universally_unique_identifier#Version_4_%28random%29)
@@ -332,12 +336,12 @@ strings.
 
 ## ksuid
 
-<DecoderSig name="ksuid" params="" type="string" source="strings.ts#L172-L186" />
+<DecoderSig name="ksuid" params="" type="string" source="strings.ts#L180-L194" />
 <DecoderSig
   name="ksuid"
   params="{ prefix: P }"
   type="`${P}${string}`"
-  source="strings.ts#L172-L186"
+  source="strings.ts#L180-L194"
 />
 
 <Since version="2.13" />

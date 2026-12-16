@@ -4,6 +4,8 @@
 
 - `urlString` now rejects URLs with invalid ports or IPv4 addresses, such as
   `https://nvie.com:99999` or `http://256.256.256.256` (thanks @jenam977-dot!)
+- `regex()` no longer rejects valid strings on repeated use when the given regex has the
+  `g` or `y` flag (thanks @jenam977-dot!)
 
 ## [2.13.0] - 2026-10-20
 
