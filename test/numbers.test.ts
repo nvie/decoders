@@ -158,6 +158,10 @@ describe('min', () => {
     expect(() => decoder.verify(-Infinity)).toThrow('Too low, must be at least 0');
   });
 
+  test('rejects infinity by default', () => {
+    expect(() => min(0).verify(Infinity)).toThrow('Number must be finite');
+  });
+
   test('rejects non-numbers', () => {
     expect(() => min(0).verify('5')).toThrow('Must be number');
   });
@@ -181,6 +185,10 @@ describe('max', () => {
   test('rejects infinity with anyNumber', () => {
     const decoder = max(100, anyNumber);
     expect(() => decoder.verify(Infinity)).toThrow('Too high, must be at most 100');
+  });
+
+  test('rejects infinity by default', () => {
+    expect(() => max(100).verify(-Infinity)).toThrow('Number must be finite');
   });
 
   test('rejects non-numbers', () => {
@@ -216,6 +224,10 @@ describe('between', () => {
     // NaN comparisons always return false, so NaN slips through range checks
     const decoder = between(1, 100, anyNumber);
     expect(decoder.verify(NaN)).toBeNaN();
+  });
+
+  test('rejects NaN by default', () => {
+    expect(() => between(1, 100).verify(NaN)).toThrow('Number must be finite');
   });
 
   test('rejects non-numbers', () => {

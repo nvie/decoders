@@ -12,6 +12,11 @@ describe('standard-schema', () => {
     expect(string['~standard']).not.toBe(number['~standard']);
   });
 
+  test('identifies itself per the spec', () => {
+    expect(string['~standard'].version).toBe(1);
+    expect(string['~standard'].vendor).toBe('decoders');
+  });
+
   test('valid', async () => {
     const schema = string;
     const result = await schema['~standard'].validate("I'm a string");

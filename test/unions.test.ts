@@ -120,6 +120,20 @@ test('nested eithers', () => {
   );
 });
 
+test('eithers nested inside an object field are not flattened', () => {
+  const decoder = either(undefined_, object({ a: either(string, boolean) }));
+  expect(() => decoder.verify({ a: 1 })).toThrow(
+    "Either:\n- Must be undefined\n- Value at key 'a': Either:\n  - Must be string\n  - Must be boolean",
+  );
+});
+
+test('reports all errors of each branch', () => {
+  const decoder = either(undefined_, object({ a: string, b: string }));
+  expect(() => decoder.verify({ a: 1, b: 2 })).toThrow(
+    "Either:\n- Must be undefined\n- Value at key 'a': Must be string\n  Value at key 'b': Must be string",
+  );
+});
+
 describe('discarded branches do not walk the input', () => {
   let reads = 0;
   const spy = {

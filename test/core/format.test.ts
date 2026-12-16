@@ -33,6 +33,7 @@ describe('formatInline', () => {
     checkInline(1234, '1234');
     checkInline(true, 'true');
     checkInline('foo', '"foo"');
+    checkInline(Symbol('foo'), 'Symbol(foo)');
     checkInline(
       ['foo', 123],
       `
@@ -221,6 +222,11 @@ describe('formatInline', () => {
     );
   });
 
+  test('cuts off strings when longer than 80 chars, including quotes', () => {
+    checkInline('x'.repeat(78), `"${'x'.repeat(78)}"`);
+    checkInline('x'.repeat(79), `"${'x'.repeat(65)}..." [truncated]`);
+  });
+
   test('serializes data inside arrays', () => {
     checkInline(
       [[annotate(1234, 'ABC')], annotate(true, 'not false')],
@@ -249,6 +255,10 @@ describe('formatInline', () => {
               ]
             `,
     );
+  });
+
+  test('escapes quotes in object keys', () => {
+    checkInline({ 'a"b': 1 }, '{\n  "a\\"b": 1,\n}');
   });
 
   test('serializes data inside objects', () => {

@@ -19,6 +19,16 @@ describe('pure dates', () => {
     }
   });
 
+  test('accepts dates from other realms', () => {
+    // A date from e.g. an iframe has a different Date.prototype
+    const value = Object.setPrototypeOf(
+      new Date(0),
+      Object.create(Object.prototype, Object.getOwnPropertyDescriptors(Date.prototype)),
+    );
+    expect(value).not.toBeInstanceOf(Date);
+    expect(decoder.verify(value)).toBe(value);
+  });
+
   test('invalid', () => {
     expect(not_okay.length).not.toBe(0);
     for (const value of not_okay) {
@@ -51,11 +61,25 @@ describe('isoDateString', () => {
     );
   });
 
+  test('decodes fractional seconds', () => {
+    expect(decoder.verify('2020-06-22T10:57:33.1Z')).toBe('2020-06-22T10:57:33.1Z');
+    expect(decoder.verify('2020-06-22T10:57:33.123Z')).toBe('2020-06-22T10:57:33.123Z');
+  });
+
+  test('decodes negative and colonless UTC offsets', () => {
+    expect(decoder.verify('2020-06-22T10:57:33-05:00')).toBe('2020-06-22T10:57:33-05:00');
+    expect(decoder.verify('2020-06-22T10:57:33+0200')).toBe('2020-06-22T10:57:33+0200');
+  });
+
   test('rejects invalid dates', () => {
     // Syntactically invalid
     expect(() => decoder.verify('03/04/2000')).toThrow();
     expect(() => decoder.verify('2020-06-22T10:57:33')).toThrow();
     expect(() => decoder.verify('2020-06-22')).toThrow();
+    expect(() => decoder.verify(' 2020-06-22T10:57:33Z')).toThrow('Must be ISO8601');
+    expect(() => decoder.verify('2020-06-22T10:57:33Z ')).toThrow('Must be ISO8601');
+    expect(() => decoder.verify('2020-06-22T10:57:33,123Z')).toThrow('Must be ISO8601');
+    expect(() => decoder.verify('2020-06-22T10:57:3302:00')).toThrow('Must be ISO8601');
 
     // Semantically invalid (these dates don't exist)
     expect(() => decoder.verify('2020-03-32T10:57:33Z')).toThrow();
