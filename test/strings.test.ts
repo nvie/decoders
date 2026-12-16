@@ -77,6 +77,43 @@ describe('regex', () => {
     expect(sticky.verify('aaa')).toBe('aaa');
     expect(sticky.verify('aaa')).toBe('aaa');
   });
+
+  test("decoding does not disturb the caller's own use of the regex", () => {
+    const digits = /\d+/g;
+    const decoder = regex(digits, 'Must have digits');
+
+    expect(digits.exec('1 22 333')?.[0]).toBe('1');
+    expect(decoder.verify('4444')).toBe('4444');
+    expect(digits.exec('1 22 333')?.[0]).toBe('22');
+    expect(() => decoder.verify('nope')).toThrow('Must have digits');
+    expect(digits.exec('1 22 333')?.[0]).toBe('333');
+  });
+
+  test('a regex that was already used elsewhere still matches from the start', () => {
+    const letters = /^a+$/g;
+    expect(letters.test('aaa')).toBe(true);
+
+    const decoder = regex(letters, "Must be all a's");
+    expect(decoder.verify('aaa')).toBe('aaa');
+  });
+
+  test('global regexes find a match anywhere, regardless of earlier inputs', () => {
+    fc.assert(
+      fc.property(fc.array(fc.string({ unit: fc.constantFrom('x', '7') })), (inputs) => {
+        const decoder = regex(/7+/g, 'Must contain a 7');
+        for (const input of inputs) {
+          expect(decoder.decode(input).ok).toBe(input.includes('7'));
+        }
+      }),
+    );
+  });
+
+  test('sticky regexes only match at the start of the string', () => {
+    const decoder = regex(/a+/y, "Must start with a's");
+    expect(decoder.verify('aab')).toBe('aab');
+    expect(() => decoder.verify('baa')).toThrow("Must start with a's");
+    expect(decoder.verify('aab')).toBe('aab');
+  });
 });
 
 describe('startsWith', () => {
