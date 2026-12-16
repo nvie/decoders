@@ -65,7 +65,7 @@
     "@arethetypeswrong/cli": "^0.18.6",
     "@release-it/keep-a-changelog": "^8.0.1",
     "@standard-schema/spec": "^1.1.0",
-    "@vitest/coverage-istanbul": "^5.0.5",
+    "@vitest/coverage-istanbul": "^5.1.2",
     "fast-check": "^4.11.0",
     "itertools": "^2.7.1",
     "oxlint": "^1.98.0",
@@ -78,7 +78,7 @@
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "githubUrl": "https://github.com/nvie/decoders",
   "sideEffects": false,
