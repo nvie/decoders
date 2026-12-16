@@ -5,7 +5,7 @@ export const docs = defineDocs({
   dir: "content/docs",
   docs: {
     postprocess: {
-      includeProcessedMarkdown: true,
+      includeProcessedMarkdown: { output: "string" },
     },
   },
 });
@@ -13,6 +13,9 @@ export const docs = defineDocs({
 export default defineConfig({
   mdxOptions: {
     rehypeCodeOptions: { ...rehypeCodeDefaultOptions, icon: false },
+    remarkStructureOptions: {
+      filterElement: () => false,
+    },
     remarkHeadingOptions: {
       slug: (_root, _heading, text) =>
         text
