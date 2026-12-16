@@ -251,9 +251,38 @@ describe('urlString', () => {
     expect(() => decoder.verify('')).toThrow('Must be URL');
     expect(() => decoder.verify(123)).toThrow('Must be string');
     expect(() => decoder.verify('https://nvie.com/#white space')).toThrow('Must be URL');
-    // Shape is URL-like, but these do not parse as URLs
+  });
+
+  test('rejects ports above 65535', () => {
+    expect(decoder.verify('https://nvie.com:65535')).toBe('https://nvie.com:65535');
+    expect(decoder.verify('postgresql://localhost:65535/db')).toBe(
+      'postgresql://localhost:65535/db',
+    );
+
+    expect(() => decoder.verify('https://nvie.com:65536')).toThrow('Must be URL');
     expect(() => decoder.verify('https://nvie.com:99999')).toThrow('Must be URL');
+    expect(() => decoder.verify('https://user:pass@nvie.com:65536/')).toThrow(
+      'Must be URL',
+    );
+    expect(() => decoder.verify('postgresql://localhost:65536/db')).toThrow(
+      'Must be URL',
+    );
+  });
+
+  test('rejects invalid IPv4 hosts', () => {
+    expect(decoder.verify('http://255.255.255.255')).toBe('http://255.255.255.255');
+
+    expect(() => decoder.verify('http://1.2.3.256')).toThrow('Must be URL');
     expect(() => decoder.verify('http://256.256.256.256')).toThrow('Must be URL');
+    expect(() => decoder.verify('http://1.2.3.4.5')).toThrow('Must be URL');
+  });
+
+  test('does not treat hosts as IPv4 addresses in non-web schemes', () => {
+    // Per the WHATWG URL spec, only "special" schemes (http, https, ws, wss,
+    // ftp, file) have IPv4 hosts. In any other scheme the host is opaque.
+    expect(decoder.verify('postgresql://256.256.256.256/db')).toBe(
+      'postgresql://256.256.256.256/db',
+    );
   });
 });
 
@@ -318,6 +347,28 @@ describe('url', () => {
     expect(() => decoder.verify('foo')).toThrow('Must be URL');
     expect(() => decoder.verify('me@nvie.com ')).toThrow('Must be URL');
     expect(() => decoder.verify(123)).toThrow('Must be URL');
+  });
+
+  test.each([
+    ['url', url],
+    ['httpsUrl', httpsUrl],
+  ])('%s reports URL-like strings that do not parse as "Must be URL"', (_, decoder) => {
+    expect(() => decoder.verify('https://nvie.com:65536')).toThrow('Must be URL');
+    expect(() => decoder.verify('https://1.2.3.256')).toThrow('Must be URL');
+  });
+
+  test('url and urlString only accept valid IPv4 hosts and ports', () => {
+    const octet = fc.integer({ min: 0, max: 300 });
+    const port = fc.integer({ min: 10, max: 99_999 });
+
+    fc.assert(
+      fc.property(fc.tuple(octet, octet, octet, octet), port, (octets, port) => {
+        const input = `http://${octets.join('.')}:${port}/`;
+        const valid = octets.every((n) => n <= 255) && port <= 65_535;
+        expect(urlString.decode(input).ok).toBe(valid);
+        expect(url.decode(input).ok).toBe(valid);
+      }),
+    );
   });
 });
 
