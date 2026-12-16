@@ -42,6 +42,10 @@ whitespace-only strings.
 
 Accepts and returns strings that match the given regular expression.
 
+Always anchor the pattern with `^` and `$`, unless you deliberately want to match only
+part of the string. Without anchors, `/\d{5}/` would also accept `'foo 123456 bar'`. The
+`g` and `y` flags serve no purpose here, so leave them out.
+
 <DecoderPlayground
   decoder="regex(/^\d{5}$/, 'Must be ZIP code')"
   examples={["'90210'", "'1234'", "'123456'", '12345']}
