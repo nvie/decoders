@@ -15,6 +15,20 @@ const url_re =
 //                                                       host
 
 /**
+ * Polyfill for `URL.canParse()`, which browsers only support since late 2023.
+ * The native method is a drop-in replacement for this function, once support
+ * for older browsers is no longer needed.
+ */
+function canParseURL(s: string): boolean {
+  try {
+    new URL(s);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Accepts and returns strings.
  */
 export const string: Decoder<string> = define((blob, ok, err) =>
@@ -69,7 +83,10 @@ export const email: Decoder<string> = /* #__PURE__ */ regex(
 /**
  * Accepts strings that are valid URLs.
  */
-export const urlString: Decoder<string> = /* #__PURE__ */ regex(url_re, 'Must be URL');
+export const urlString: Decoder<string> = /* #__PURE__ */ string.refine(
+  (s) => url_re.test(s) && canParseURL(s),
+  'Must be URL',
+);
 
 /**
  * Accepts strings that are valid URLs, returns the value as a URL instance.
