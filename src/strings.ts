@@ -84,8 +84,6 @@ export const email: Decoder<string> = /* #__PURE__ */ regex(
  * Accepts strings that are valid URLs.
  */
 export const urlString: Decoder<string> = /* #__PURE__ */ string.refine(
-  // The regex only checks the shape, so it lets through ports above 65535 and
-  // invalid IPv4 hosts
   (s) => url_re.test(s) && canParseURL(s),
   'Must be URL',
 );
