@@ -66,7 +66,7 @@
     "@release-it/keep-a-changelog": "^8.0.1",
     "@standard-schema/spec": "^1.1.0",
     "@vitest/coverage-istanbul": "^5.1.2",
-    "fast-check": "^4.11.0",
+    "fast-check": "^5.0.1",
     "itertools": "^2.7.1",
     "oxlint": "^1.98.0",
     "pkg-pr-new": "^0.0.95",
