@@ -69,7 +69,7 @@
     "fast-check": "^4.11.0",
     "itertools": "^2.7.1",
     "oxlint": "^1.98.0",
-    "pkg-pr-new": "^0.0.95",
+    "pkg-pr-new": "^0.0.96",
     "prettier": "^3.10.3",
     "publint": "^0.3.25",
     "release-it": "^21.2.0",
