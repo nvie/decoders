@@ -190,7 +190,7 @@ importers:
         version: 0.18.6
       '@release-it/keep-a-changelog':
         specifier: ^8.0.1
-        version: 8.0.1(release-it@21.2.0(magicast@0.5.5)(supports-color@7.2.0))
+        version: 8.0.1(release-it@21.3.0(magicast@0.5.5)(supports-color@7.2.0))
       '@standard-schema/spec':
         specifier: ^1.1.0
         version: 1.1.0
@@ -217,7 +217,7 @@ importers:
         version: 0.3.25
       release-it:
         specifier: ^21.2.0
-        version: 21.2.0(magicast@0.5.5)(supports-color@7.2.0)
+        version: 21.3.0(magicast@0.5.5)(supports-color@7.2.0)
       ts-morph:
         specifier: ^28.0.0
         version: 28.0.0
@@ -2150,8 +2150,8 @@ packages:
     resolution: {integrity: sha512-6tDA8g98We0zd0GvVeMT9arEOnTw9qM03L9cJXaCjrip1OO764RDBLBfrB4cwzNGDj5OA5ioymC9GkizgWJDUg==}
     engines: {node: '>=8'}
 
-  release-it@21.2.0:
-    resolution: {integrity: sha512-3VQ4bfHm89eG1dFtlfITE065w2VXysJ7dtMaYvrghV91nG+blpDHWSLx+lcAbY0eQ1pVwy9hRtbShNWhbTv4ow==}
+  release-it@21.3.0:
+    resolution: {integrity: sha512-VxZgLND3X79Hdwpf7IOayKJJO7QYEAcxdFoi3cLeG5x3gLSf6V/wh8XGmg3TQp0eBsBI94uwNmp46svSHFl52g==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     hasBin: true
 
@@ -2949,10 +2949,10 @@ snapshots:
     dependencies:
       tinyexec: 1.3.1
 
-  '@release-it/keep-a-changelog@8.0.1(release-it@21.2.0(magicast@0.5.5)(supports-color@7.2.0))':
+  '@release-it/keep-a-changelog@8.0.1(release-it@21.3.0(magicast@0.5.5)(supports-color@7.2.0))':
     dependencies:
       detect-newline: 4.0.1
-      release-it: 21.2.0(magicast@0.5.5)(supports-color@7.2.0)
+      release-it: 21.3.0(magicast@0.5.5)(supports-color@7.2.0)
       semver: 7.8.6
       string-template: 1.0.0
 
@@ -4108,7 +4108,7 @@ snapshots:
       indent-string: 4.0.0
       strip-indent: 3.0.0
 
-  release-it@21.2.0(magicast@0.5.5)(supports-color@7.2.0):
+  release-it@21.3.0(magicast@0.5.5)(supports-color@7.2.0):
     dependencies:
       '@inquirer/prompts': 8.8.2
       '@octokit/rest': 22.0.1
