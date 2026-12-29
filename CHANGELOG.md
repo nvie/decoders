@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+**Fixes:**
+
+- `urlString`, `url`, and `httpsUrl` now accept URLs with a query string but no path, such
+  as `https://example.com?q=1`
+
 ## [2.13.1] - 2026-12-16
 
 **Fixes:**

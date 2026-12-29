@@ -279,6 +279,16 @@ describe('urlString', () => {
     expect(decoder.verify('https://example.com/?q=a:b')).toBe(
       'https://example.com/?q=a:b',
     );
+
+    // Query strings directly after the host or port, without a path (RFC 3986 allows an
+    // empty path)
+    expect(decoder.verify('https://example.com?q=1')).toBe('https://example.com?q=1');
+    expect(decoder.verify('http://localhost:3000?q=1&r=2')).toBe(
+      'http://localhost:3000?q=1&r=2',
+    );
+    expect(decoder.verify('https://user:pass@example.com?q=a/b?c#section')).toBe(
+      'https://user:pass@example.com?q=a/b?c#section',
+    );
   });
 
   test('returns the original string unchanged', () => {
@@ -310,6 +320,8 @@ describe('urlString', () => {
     expect(() => decoder.verify('')).toThrow('Must be URL');
     expect(() => decoder.verify(' https://nvie.com')).toThrow('Must be URL');
     expect(() => decoder.verify('https:///foo')).toThrow('Must be URL');
+    expect(() => decoder.verify('https://?q=1')).toThrow('Must be URL');
+    expect(() => decoder.verify('https://nvie.com?q=white space')).toThrow('Must be URL');
     expect(() => decoder.verify(123)).toThrow('Must be string');
     expect(() => decoder.verify('https://nvie.com/#white space')).toThrow('Must be URL');
   });
