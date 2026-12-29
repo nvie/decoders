@@ -123,6 +123,12 @@ export function enum_<TEnum extends Record<string, string | number>>(
   }
 }
 
+type TaggedUnionKey<K extends PropertyKey> = K extends `${infer N extends number}`
+  ? K | N
+  : K extends number
+    ? K | `${K}`
+    : K;
+
 /**
  * If you are decoding tagged unions you may want to use the `taggedUnion()`
  * decoder instead of the general purpose `either()` decoder to get better
@@ -152,9 +158,16 @@ export function enum_<TEnum extends Record<string, string | number>>(
  * try all decoders one by one.
  */
 /* #__NO_SIDE_EFFECTS__ */
-export function taggedUnion<O extends Record<string, Decoder<unknown>>>(
-  field: string,
-  mapping: O,
+export function taggedUnion<
+  const F extends string,
+  O extends Record<string, Decoder<unknown>>,
+>(
+  field: F,
+  mapping: O & {
+    [K in keyof O]: DecoderType<O[K]> extends Record<F, TaggedUnionKey<K>>
+      ? O[K]
+      : Decoder<Record<F, TaggedUnionKey<K>>>;
+  },
 ): Decoder<DecoderType<O[keyof O]>> {
   type T = DecoderType<O[keyof O]>;
 

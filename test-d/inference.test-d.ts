@@ -627,6 +627,49 @@ const circle1: Decoder<Circle1> = object({
 
 expectType<Shape1>(infer(taggedUnion('_type', { 0: rect1, 1: circle1 })));
 
+// Stringified numeric discriminator keys match numeric literal discriminators
+expectType<Shape1>(infer(taggedUnion('_type', { '0': rect1, '1': circle1 })));
+
+// Missing/typo discriminator field should fail to compile
+expectError(
+  taggedUnion('nonexistent', {
+    rect,
+    circle,
+  }),
+);
+
+// Swapped/mismatched discriminator values should fail to compile
+expectError(
+  taggedUnion('_type', {
+    circle: rect,
+    rect: circle,
+  }),
+);
+
+// Mismatched numeric discriminator values should fail to compile
+expectError(
+  taggedUnion('_type', {
+    0: circle1,
+    1: rect1,
+  }),
+);
+
+// Mismatched stringified numeric discriminator values should fail to compile
+expectError(
+  taggedUnion('_type', {
+    '0': circle1,
+    '1': rect1,
+  }),
+);
+
+// Non-literal discriminator field type should fail to compile
+expectError(
+  taggedUnion('type', {
+    a: object({ type: string, x: number }),
+    b: object({ type: constant('b'), y: number }),
+  }),
+);
+
 // Branded types
 type UppercaseString = string & { __brand: 'UppercaseString' };
 
